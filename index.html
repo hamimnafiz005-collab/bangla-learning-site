@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf2" />
+    <title>শিখুন — বাংলা ভাষা শিক্ষা</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f765c%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2237%22 font-family=%22sans-serif%22 fill=%22white%22>শি</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="শিখুন হোম">
+        <span class="brand-mark">শি</span>
+        <span>শিখুন</span>
+      </a>
+      <nav class="nav-links" aria-label="প্রধান নেভিগেশন">
+        <a class="active" href="#learn">শিখুন</a>
+        <a href="#practice">অনুশীলন</a>
+        <a href="#progress">অগ্রগতি</a>
+      </nav>
+      <div class="header-actions">
+        <button class="install-button" id="installApp" type="button" hidden>অ্যাপ ইনস্টল</button>
+        <button class="icon-button" type="button" aria-label="বিজ্ঞপ্তি">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+        </button>
+        <button class="profile-button" type="button" aria-label="প্রোফাইল খুলুন">
+          <span>অ</span>
+          <span class="profile-chevron"></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="publisher-banner" aria-label="ওয়েবসাইট পরিচালনা">
+        <span class="publisher-dot"></span>
+        মাস্টার পাবলিকেশন কর্তৃক পরিচালিত
+      </div>
+
+      <div class="learning-motto" aria-label="শেখার বার্তা">
+        <span>“এসো, আমরা নিজে শিখার চেষ্টা করি।”</span>
+      </div>
+
+      <section class="hero" id="learn">
+        <div class="hero-copy">
+          <p class="eyebrow">আজকের পাঠ</p>
+          <h1>চলুন, নতুন <span>কিছু শিখি!</span></h1>
+          <p class="hero-description">ছোট ছোট পাঠ, আকর্ষণীয় অনুশীলন এবং মজার গল্পের মাধ্যমে বাংলার প্রতিটি ধাপ সহজ করুন।</p>
+          <button class="primary-button" id="startLesson" type="button">
+            পাঠ শুরু করুন
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </button>
+        </div>
+        <div class="hero-art" aria-label="বাংলা শেখার চিত্র">
+          <div class="sun"></div>
+          <div class="plant plant-left"><i></i><i></i><i></i></div>
+          <div class="plant plant-right"><i></i><i></i></div>
+          <div class="book">
+            <div class="book-pages">
+              <div class="page">
+                <span>ক</span>
+                <b>কলম</b>
+              </div>
+              <div class="page">
+                <span>খ</span>
+                <b>খাতা</b>
+              </div>
+            </div>
+          </div>
+          <div class="pencil"><span></span></div>
+          <div class="shape shape-a"></div>
+          <div class="shape shape-b"></div>
+          <div class="shape shape-c"></div>
+        </div>
+      </section>
+
+      <section class="dashboard" id="practice">
+        <article class="lesson-card">
+          <div class="lesson-card-heading">
+            <div>
+              <p class="eyebrow">পরবর্তী পাঠ</p>
+              <h2>শব্দ ও ভাষা</h2>
+            </div>
+            <span class="lesson-count">পাঠ ৫ / ১২</span>
+          </div>
+          <div class="lesson-progress" aria-label="পাঠের অগ্রগতি">
+            <span></span>
+          </div>
+          <div class="lesson-meta">
+            <div class="meta-item">
+              <span class="meta-icon clock" aria-hidden="true"></span>
+              <div><strong>১৫ মিনিট</strong><small>আনুমানিক সময়</small></div>
+            </div>
+            <div class="meta-item">
+              <span class="meta-icon star" aria-hidden="true">★</span>
+              <div><strong>+৩০</strong><small>অভিজ্ঞতা পয়েন্ট</small></div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="streak-card" id="progress">
+          <div class="streak-heading">
+            <div>
+              <p class="eyebrow">পড়ার ধারা</p>
+              <h2>তোমার অগ্রগতি</h2>
+            </div>
+            <span class="flame" aria-hidden="true">🔥</span>
+          </div>
+          <div class="streak-days">
+            <div class="day done"><span>✓</span><small>শনি</small></div>
+            <div class="day done"><span>✓</span><small>রবি</small></div>
+            <div class="day done"><span>✓</span><small>সোম</small></div>
+            <div class="day current"><span>৪</span><small>মঙ্গল</small></div>
+            <div class="day"><span>৫</span><small>বুধ</small></div>
+            <div class="day"><span>৬</span><small>বৃহঃ</small></div>
+            <div class="day"><span>৭</span><small>শুক্র</small></div>
+          </div>
+          <div class="streak-footer">
+            <strong>৪ দিন ধারাবাহিক!</strong>
+            <span>আজও একটু শিখে নাও</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="categories">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">বিভাগসমূহ</p>
+            <h2>আপনার শেখার পথ বেছে নিন</h2>
+          </div>
+          <button class="text-button" type="button">সবগুলো দেখুন <span>→</span></button>
+        </div>
+        <div class="category-grid">
+          <button class="category-card coral" type="button" data-category="বর্ণমালা">
+            <span class="category-icon">অ</span>
+            <span class="category-name">বর্ণমালা</span>
+            <span class="category-sub">৫০টি পাঠ</span>
+          </button>
+          <button class="category-card yellow" type="button" data-category="শব্দ">
+            <span class="category-icon">আ</span>
+            <span class="category-name">শব্দ</span>
+            <span class="category-sub">১২০টি পাঠ</span>
+          </button>
+          <button class="category-card green" type="button" data-category="বাক্য">
+            <span class="category-icon">ব</span>
+            <span class="category-name">বাক্য</span>
+            <span class="category-sub">৮০টি পাঠ</span>
+          </button>
+          <button class="category-card purple" type="button" data-category="কথোপকথন">
+            <span class="category-icon">ক</span>
+            <span class="category-name">কথোপকথন</span>
+            <span class="category-sub">৬৫টি পাঠ</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="books" id="books">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">পাঠ্যবই</p>
+            <h2>১ম থেকে ১০ম শ্রেণির বই</h2>
+          </div>
+          <label class="book-filter">
+            <span>শ্রেণি</span>
+            <select id="classFilter" aria-label="শ্রেণি বেছে নিন">
+              <option value="all">সব শ্রেণি</option>
+              <option value="1">১ম শ্রেণি</option>
+              <option value="2">২য় শ্রেণি</option>
+              <option value="3">৩য় শ্রেণি</option>
+              <option value="4">৪র্থ শ্রেণি</option>
+              <option value="5">৫ম শ্রেণি</option>
+              <option value="6">৬ষ্ঠ শ্রেণি</option>
+              <option value="7">৭ম শ্রেণি</option>
+              <option value="8">৮ম শ্রেণি</option>
+              <option value="9">৯ম শ্রেণি</option>
+              <option value="10">১০ম শ্রেণি</option>
+            </select>
+          </label>
+        </div>
+        <div class="book-grid" id="bookGrid"></div>
+      </section>
+    </main>
+
+    <dialog class="lesson-dialog" id="lessonDialog">
+      <form method="dialog" class="lesson-modal">
+        <button class="dialog-close" value="close" aria-label="বন্ধ করুন" type="submit">×</button>
+        <p class="eyebrow">মজার অনুশীলন</p>
+        <h2 id="lessonTitle">শব্দ ও ভাষা</h2>
+        <div class="quiz-question" id="quizQuestion">
+          <span>“পুষ্প” শব্দের অর্থ কী?</span>
+          <div class="quiz-options">
+            <button type="button" data-answer="ফুল">ফুল</button>
+            <button type="button" data-answer="ফল">ফল</button>
+            <button type="button" data-answer="পাখি">পাখি</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="notification-dialog" id="notificationDialog">
+      <form method="dialog" class="notification-modal">
+        <button class="dialog-close" value="close" aria-label="বন্ধ করুন" type="submit">×</button>
+        <p class="eyebrow">বিজ্ঞপ্তি</p>
+        <h2>আজকের নতুন পাঠ প্রস্তুত</h2>
+        <p>“শব্দ ও ভাষা” পাঠটি শেষ করে ৩০ অভিজ্ঞতা পয়েন্ট অর্জন করুন।</p>
+      </form>
+    </dialog>
+
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="script.js"></script>
+  </body>
+</html>

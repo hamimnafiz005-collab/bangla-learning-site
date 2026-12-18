@@ -1,0 +1,18 @@
+{
+  "name": "শিখুন — বাংলা ভাষা শিক্ষা",
+  "short_name": "শিখুন",
+  "description": "১ম থেকে ১০ম শ্রেণির বাংলা ভাষা শেখার অ্যাপ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#2f765c",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

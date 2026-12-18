@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fffaf2" />
+    <title>লগইন — শিখুন</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="login.css" />
+  </head>
+  <body class="login-page">
+    <main class="login-shell">
+      <a class="brand login-brand" href="index.html" aria-label="শিখুন হোম">
+        <span class="brand-mark">শি</span>
+        <span>শিখুন</span>
+      </a>
+
+      <section class="login-card" aria-labelledby="login-title">
+        <div class="login-art" aria-hidden="true">
+          <span class="login-sun"></span>
+          <span class="login-book">অ</span>
+          <span class="login-leaf leaf-one"></span>
+          <span class="login-leaf leaf-two"></span>
+        </div>
+        <div class="login-content">
+          <p class="eyebrow">শিখুন অ্যাকাউন্ট</p>
+          <h1 id="login-title">স্বাগতম!</h1>
+          <p class="login-description">আপনার শেখা চালিয়ে যেতে একটি অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+
+          <button class="social-login google-login" type="button" data-provider="Google">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.2c1.9-1.8 3-4.4 3-7.4Z"/>
+              <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.6c-.9.6-2.1 1-3.4 1a5.9 5.9 0 0 1-5.5-4.1H3.2V16A10 10 0 0 0 12 22Z"/>
+              <path fill="#FBBC05" d="M6.5 13.9a6 6 0 0 1 0-3.8V7.5H3.2a10 10 0 0 0 0 9l3.3-2.6Z"/>
+              <path fill="#EA4335" d="M12 6a5.4 5.4 0 0 1 3.8 1.5l2.9-2.9A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.8 5.5l3.3 2.6A5.9 5.9 0 0 1 12 6Z"/>
+            </svg>
+            Google দিয়ে চালিয়ে যান
+          </button>
+
+          <button class="social-login facebook-login" type="button" data-provider="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#1877F2"/>
+              <path d="M13.6 21v-7h2.4l.4-2.8h-2.8V9.5c0-.8.2-1.4 1.4-1.4h1.5V5.6c-.3-.1-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2H8v2.8h2.6v7h3Z" fill="#fff"/>
+            </svg>
+            Facebook দিয়ে চালিয়ে যান
+          </button>
+
+          <p class="login-terms">লগইন করলে আপনি শিখুন-এর <a href="#">সেবার শর্তাবলি</a> ও <a href="#">গোপনীয়তা নীতি</a> মেনে নিচ্ছেন।</p>
+        </div>
+      </section>
+      <p class="publisher-login">মাস্টার পাবলিকেশন কর্তৃক পরিচালিত</p>
+    </main>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="login.js"></script>
+  </body>
+</html>
