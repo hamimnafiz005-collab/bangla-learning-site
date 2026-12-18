@@ -43,4 +43,4 @@ AI endpoint সর্বোচ্চ ১২টি message নেয়, প্�
 - OTP activate করতে SSL Wireless credentials, Redis ও HTTPS deployment প্রয়োজন; এগুলো না থাকলে বাস্তব SMS পাঠানো হবে না।
 - Google/Facebook OAuth নেই; লগইন কেবল SMS OTP backend চালু হলে কাজ করবে।
 - NCTB তালিকায় শ্রেণি নির্বাচন হয়; প্রতিটি বইয়ের পৃথক PDF URL আলাদাভাবে যাচাই করা হয়নি।
-- প্রোফাইল, তালিকা ও অগ্রগতি ব্রাউজারে সংরক্ষিত; account-to-account sync এখনও নেই।
+- প্রোফাইল, তালিকা ও অগ্রগতি ব্রাউজারে সংরক্ষিত; account-to-account sync এখনও নেই। ুবপুনডরডড ড্চ
