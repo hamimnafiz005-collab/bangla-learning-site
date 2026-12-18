@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shikhun-app
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: SSLW_API_TOKEN
+        sync: false
+      - key: SSLW_SID
+        sync: false
+      - key: OTP_HMAC_SECRET
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-neon

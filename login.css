@@ -84,32 +84,62 @@
   font-size: 16px;
   line-height: 1.6;
 }
-.social-login {
+.otp-form { display: grid; gap: 9px; }
+.otp-form[hidden], .logged-in-state[hidden] { display: none; }
+.otp-form label { color: #596168; font-size: 14px; font-weight: 700; }
+.otp-form input {
   width: 100%;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #deded8;
   border-radius: 12px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+.otp-form input:focus { outline: 3px solid rgba(47, 118, 92, 0.16); border-color: var(--green); }
+.otp-form small { color: #92969c; font-size: 12px; }
+.otp-submit {
+  min-height: 50px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--green);
+  font: inherit;
   font-size: 15px;
   font-weight: 700;
   transition: 180ms ease;
 }
-.social-login svg { width: 21px; height: 21px; }
-.google-login {
-  margin-bottom: 12px;
-  border: 1px solid #dedede;
-  color: #3f4650;
-  background: #fff;
+.otp-submit:hover { background: var(--green-dark); }
+.otp-submit:disabled { opacity: 0.65; cursor: wait; }
+.resend-otp {
+  min-height: 36px;
+  border: 0;
+  color: var(--green);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
 }
-.google-login:hover { border-color: #bfc8c2; background: #fafcfb; }
-.facebook-login {
-  border: 1px solid #1877f2;
+.otp-destination { margin: 0 0 8px; color: #737b80; font-size: 14px; line-height: 1.5; }
+.otp-destination strong { color: var(--ink); }
+.logged-in-state { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.logged-in-state p { margin: 0; color: #647069; }
+.logged-in-state strong { color: var(--ink); }
+.verified-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   color: #fff;
-  background: #1877f2;
+  background: var(--green);
+  font-size: 24px;
 }
-.facebook-login:hover { background: #1468d4; }
+.service-unavailable { color: #a45e50; }
 .login-terms {
   margin: 22px 0 0;
   color: #969ba1;
@@ -118,6 +148,8 @@
   line-height: 1.6;
 }
 .login-terms a { color: var(--green); }
+.otp-login-link { color: var(--green); text-align: center; text-decoration: none; font-size: 13px; font-weight: 700; }
+.otp-login-link:hover { text-decoration: underline; }
 .publisher-login { margin: 0; color: #858b84; font-size: 12px; font-weight: 700; }
 
 @media (max-width: 720px) {
