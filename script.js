@@ -388,7 +388,7 @@ const aiEndpoint = typeof window.SHIKHUN_AI_ENDPOINT === "string" ? window.SHIKH
 const chatHistory = [];
 
 if (aiEndpoint) {
-  aiStatus.textContent = "AI সার্ভার প্রস্তুত";
+  aiStatus.textContent = "API ঠিকানা সেট";
   aiStatus.classList.add("connected");
 } else {
   aiStatus.textContent = "সংযোগের অপেক্ষায়";
@@ -422,12 +422,14 @@ chatForm.addEventListener("submit", async (event) => {
     appendMessage("assistant", "AI সংযোগের ঠিকানা সঠিক নয়। পরিচালকের সঙ্গে যোগাযোগ করুন।");
     return;
   }
-  if (endpoint.origin !== window.location.origin) {
-    appendMessage("assistant", "নিরাপত্তার জন্য AI endpoint একই ওয়েবসাইটে থাকতে হবে।");
+  if (endpoint.protocol !== "https:" &&
+      !(endpoint.origin === window.location.origin && window.location.hostname === "localhost")) {
+    appendMessage("assistant", "AI endpoint অবশ্যই HTTPS হতে হবে।");
     return;
   }
 
   chatHistory.push({ role: "user", content: question });
+  if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
   chatSend.disabled = true;
   chatSend.textContent = "অপেক্ষা...";
   try {

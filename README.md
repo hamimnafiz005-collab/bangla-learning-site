@@ -20,27 +20,21 @@ python3 -m http.server 4173
 - PWA install এবং offline app shell
 - AI চ্যাট UI ও নিরাপদ same-origin API সংযোগের প্রস্তুতি
 
-## AI backend সংযোগ
+## Gemini AI backend
 
-`ai-config.js`-এ `window.SHIKHUN_AI_ENDPOINT`-কে নিজের same-origin API route-এ সেট করুন, যেমন `/api/ai`। সার্ভারকে নিচের চুক্তি অনুসরণ করতে হবে:
+`api/`-তে FastAPI backend আছে। এটি Google GenAI SDK-এর `client.interactions.create()` ব্যবহার করে এবং আপনার দেয়া `gemini-4-neon` model-কে default হিসেবে নেয়। আলাদা model access থাকলে `GEMINI_MODEL` environment variable দিয়ে বদলান।
 
-```http
-POST /api/ai
-Content-Type: application/json
+1. `api/`-এর `Dockerfile` দিয়ে API-টি HTTPS-সহ সমর্থিত container host-এ deploy করুন।
+2. Hosting platform-এ `GEMINI_API_KEY` secret যোগ করুন। ঐচ্ছিকভাবে `GEMINI_MODEL` এবং `SHIKHUN_FRONTEND_ORIGINS` (GitHub Pages origin) নির্ধারণ করুন।
+3. `ai-config.js`-এ `window.SHIKHUN_AI_ENDPOINT`-কে deployed HTTPS API-এর `/api/ai` URL-এ সেট করুন।
+4. `GET /health`-এ `ai_configured: true` দেখে secret server-এ পৌঁছেছে কিনা যাচাই করুন।
 
-{"messages":[{"role":"user","content":"প্রশ্ন"}]}
-```
+চ্যাট endpoint সর্বোচ্চ ১২টি message নেয়, প্রতিটি ১,০০০ অক্ষর পর্যন্ত; IP-ভিত্তিক rate limit প্রতি মিনিটে ১২টি request। সফল response `{ "reply": "..." }` আকারে ফেরে।
 
-সফল প্রতিক্রিয়া:
-
-```json
-{"reply":"সহজ ভাষায় উত্তর"}
-```
-
-AI provider-এর API key কেবল server-side environment secret-এ রাখুন। `ai-config.js`, browser JavaScript বা GitHub Pages-এ secret রাখবেন না। GitHub Pages নিজে server/API চালায় না; API route-এর জন্য আলাদা backend hosting প্রয়োজন।
+AI provider-এর API key কেবল server-side environment secret-এ রাখুন। `ai-config.js`, browser JavaScript বা GitHub Pages-এ secret রাখবেন না। GitHub Pages নিজে Python API চালায় না; backend আলাদা host-এ চালাতে হবে।
 
 ## সীমাবদ্ধতা
 
-- Google/Facebook বাটনগুলো এখনো demo sign-in; প্রকৃত OAuth credentials ও server-side session যোগ করতে হবে।
+- Google/Facebook login এখনো কনফিগার করা নেই; বাটনগুলো স্পষ্টভাবে জানায় যে OAuth সংযুক্ত নয়।
 - NCTB ক্যাটালগে শ্রেণিভিত্তিক বই নির্বাচন হয়; প্রকাশিত প্রতিটি PDF URL আলাদা করে যাচাই করা হয়নি।
 - তালিকা ও অগ্রগতি শুধু বর্তমান browser-এ সংরক্ষিত; login/account sync নয়।
