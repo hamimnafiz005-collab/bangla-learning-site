@@ -1,16 +1,12 @@
 const toast = document.querySelector(".toast");
+let toastTimer;
 
 document.querySelectorAll(".social-login").forEach((button) => {
   button.addEventListener("click", () => {
     const provider = button.dataset.provider;
-    localStorage.setItem("shikhunUser", JSON.stringify({
-      name: provider === "Google" ? "গুগল ব্যবহারকারী" : "ফেসবুক ব্যবহারকারী",
-      provider
-    }));
-    toast.textContent = `${provider} দিয়ে লগইন করা হয়েছে`;
+    toast.textContent = `${provider} লগইন এখনো সংযুক্ত নয়`;
     toast.classList.add("show");
-    setTimeout(() => {
-      window.location.href = "index.html";
-    }, 650);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
   });
 });

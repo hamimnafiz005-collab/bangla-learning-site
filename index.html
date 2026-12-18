@@ -6,10 +6,7 @@
     <meta name="theme-color" content="#fffaf2" />
     <title>শিখুন — বাংলা ভাষা শিক্ষা</title>
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232f765c%22/><text x=%2232%22 y=%2244%22 text-anchor=%22middle%22 font-size=%2237%22 font-family=%22sans-serif%22 fill=%22white%22>শি</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -21,6 +18,8 @@
       <nav class="nav-links" aria-label="প্রধান নেভিগেশন">
         <a class="active" href="#learn">শিখুন</a>
         <a href="#practice">অনুশীলন</a>
+        <a href="#assistant">AI সহায়ক</a>
+        <a href="#myLists">আমার তালিকা</a>
         <a href="#progress">অগ্রগতি</a>
       </nav>
       <div class="header-actions">
@@ -135,26 +134,38 @@
           <button class="text-button" type="button">সবগুলো দেখুন <span>→</span></button>
         </div>
         <div class="category-grid">
-          <button class="category-card coral" type="button" data-category="বর্ণমালা">
+          <article class="category-card coral" data-category="বর্ণমালা">
+            <button class="save-category" type="button" aria-label="বর্ণমালা সংরক্ষণ করুন">♡</button>
+            <button class="category-open" type="button" data-category="বর্ণমালা">
             <span class="category-icon">অ</span>
             <span class="category-name">বর্ণমালা</span>
             <span class="category-sub">৫০টি পাঠ</span>
-          </button>
-          <button class="category-card yellow" type="button" data-category="শব্দ">
+            </button>
+          </article>
+          <article class="category-card yellow" data-category="শব্দ">
+            <button class="save-category" type="button" aria-label="শব্দ সংরক্ষণ করুন">♡</button>
+            <button class="category-open" type="button" data-category="শব্দ">
             <span class="category-icon">আ</span>
             <span class="category-name">শব্দ</span>
             <span class="category-sub">১২০টি পাঠ</span>
-          </button>
-          <button class="category-card green" type="button" data-category="বাক্য">
+            </button>
+          </article>
+          <article class="category-card green" data-category="বাক্য">
+            <button class="save-category" type="button" aria-label="বাক্য সংরক্ষণ করুন">♡</button>
+            <button class="category-open" type="button" data-category="বাক্য">
             <span class="category-icon">ব</span>
             <span class="category-name">বাক্য</span>
             <span class="category-sub">৮০টি পাঠ</span>
-          </button>
-          <button class="category-card purple" type="button" data-category="কথোপকথন">
+            </button>
+          </article>
+          <article class="category-card purple" data-category="কথোপকথন">
+            <button class="save-category" type="button" aria-label="কথোপকথন সংরক্ষণ করুন">♡</button>
+            <button class="category-open" type="button" data-category="কথোপকথন">
             <span class="category-icon">ক</span>
             <span class="category-name">কথোপকথন</span>
             <span class="category-sub">৬৫টি পাঠ</span>
-          </button>
+            </button>
+          </article>
         </div>
       </section>
 
@@ -182,6 +193,49 @@
           </label>
         </div>
         <div class="book-grid" id="bookGrid"></div>
+      </section>
+
+      <section class="workspace" aria-label="শেখার সহায়তা ও পরিচালনা">
+        <article class="assistant-card" id="assistant">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">শেখার সঙ্গী</p>
+              <h2>AI সহায়ক</h2>
+            </div>
+            <span class="connection-status" id="aiStatus">সংযোগের অপেক্ষায়</span>
+          </div>
+          <p class="workspace-description">বাংলা ব্যাকরণ, শব্দের অর্থ বা পড়ার পরিকল্পনা নিয়ে প্রশ্ন করুন। AI সার্ভার যুক্ত হলে এখানেই উত্তর পাবেন।</p>
+          <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+            <p class="chat-message assistant-message">নমস্কার! কী শিখতে সাহায্য করতে পারি?</p>
+          </div>
+          <form class="chat-form" id="chatForm">
+            <label class="sr-only" for="chatInput">AI সহায়ককে প্রশ্ন করুন</label>
+            <input id="chatInput" name="question" type="text" maxlength="1000" placeholder="আপনার প্রশ্ন লিখুন..." autocomplete="off" required />
+            <button type="submit" id="chatSend">পাঠান</button>
+          </form>
+          <p class="setup-note">AI চালু করতে নিরাপদ সার্ভারে <code>POST /api/ai</code> সংযোগ প্রয়োজন; API key ব্রাউজারে রাখা হয় না।</p>
+        </article>
+
+        <article class="management-card" id="myLists">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">নিজের শেখার জায়গা</p>
+              <h2>আমার তালিকা</h2>
+            </div>
+            <span class="list-count" id="taskCount">০ কাজ</span>
+          </div>
+          <form class="task-form" id="taskForm">
+            <label class="sr-only" for="taskInput">নতুন শেখার কাজ</label>
+            <input id="taskInput" name="task" type="text" maxlength="100" placeholder="আজ কী শিখবেন?" required />
+            <button type="submit" aria-label="তালিকায় কাজ যোগ করুন">যোগ করুন</button>
+          </form>
+          <ul class="task-list" id="taskList" aria-label="আমার শেখার কাজ"></ul>
+          <div class="saved-lessons">
+            <h3>সংরক্ষিত বিভাগ</h3>
+            <ul class="saved-list" id="savedList"></ul>
+          </div>
+          <button class="clear-data-button" id="clearData" type="button">আমার সংরক্ষিত শেখার তথ্য মুছুন</button>
+        </article>
       </section>
     </main>
 
@@ -211,6 +265,7 @@
     </dialog>
 
     <div class="toast" role="status" aria-live="polite"></div>
+    <script src="ai-config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

@@ -1,9 +1,40 @@
 const toast = document.querySelector(".toast");
 let toastTimer;
 
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+}
+
+function readStorage(key, fallback, isValid) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return isValid(value) ? value : fallback;
+  } catch (error) {
+    console.error(`Could not read saved ${key}`, error);
+    showToast("সংরক্ষিত তথ্য পড়া যায়নি");
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.error(`Could not save ${key}`, error);
+    showToast("তথ্য সংরক্ষণ করা যায়নি");
+    return false;
+  }
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").catch((error) => {
+      console.error("Service worker registration failed", error);
+    });
   });
 }
 
@@ -13,6 +44,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
   deferredInstallPrompt = event;
   document.querySelector("#installApp").hidden = false;
 });
+
 document.querySelector("#installApp").addEventListener("click", async () => {
   if (!deferredInstallPrompt) return;
   deferredInstallPrompt.prompt();
@@ -21,27 +53,122 @@ document.querySelector("#installApp").addEventListener("click", async () => {
   document.querySelector("#installApp").hidden = true;
 });
 
-const savedProgress = JSON.parse(localStorage.getItem("shikhunProgress") || '{"xp":30,"completed":0}');
+const savedProgress = readStorage("shikhunProgress", { xp: 0, completed: 0 }, (value) =>
+  value && Number.isFinite(value.xp) && value.xp >= 0 &&
+  Number.isFinite(value.completed) && value.completed >= 0
+);
+const tasks = readStorage("shikhunTasks", [], (value) =>
+  Array.isArray(value) && value.every((task) =>
+    task && typeof task.id === "string" && typeof task.title === "string" && typeof task.done === "boolean"
+  )
+);
+const savedCategories = readStorage("shikhunSavedCategories", [], (value) =>
+  Array.isArray(value) && value.every((category) => typeof category === "string")
+);
 const xpLabel = document.querySelector(".lesson-meta .meta-item:last-child strong");
-if (xpLabel) xpLabel.textContent = `+${savedProgress.xp}`;
+const taskList = document.querySelector("#taskList");
+const savedList = document.querySelector("#savedList");
+
+function bengaliNumber(number) {
+  return String(number).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
+}
+
+function renderProgress() {
+  if (xpLabel) xpLabel.textContent = `+${bengaliNumber(savedProgress.xp)}`;
+  document.querySelector(".lesson-count").textContent =
+    `${bengaliNumber(savedProgress.completed)} পাঠ সম্পন্ন`;
+  document.querySelector(".lesson-progress span").style.width =
+    `${Math.min(100, (savedProgress.completed / 12) * 100)}%`;
+  document.querySelector(".streak-footer strong").textContent =
+    `${bengaliNumber(savedProgress.completed)} পাঠ সম্পন্ন`;
+  document.querySelector(".streak-footer span").textContent = "অনুশীলন চালিয়ে যান";
+}
+
+function renderTasks() {
+  taskList.replaceChildren();
+  document.querySelector("#taskCount").textContent = `${bengaliNumber(tasks.length)} কাজ`;
+  if (!tasks.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-list";
+    empty.textContent = "এখনো কোনো কাজ যোগ করা হয়নি।";
+    taskList.append(empty);
+    return;
+  }
+
+  tasks.forEach((task) => {
+    const row = document.createElement("li");
+    row.className = `task-row${task.done ? " completed" : ""}`;
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(task.done);
+    checkbox.dataset.taskId = task.id;
+    const text = document.createElement("span");
+    text.textContent = task.title;
+    label.append(checkbox, text);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-item";
+    remove.dataset.removeTask = task.id;
+    remove.setAttribute("aria-label", `${task.title} মুছুন`);
+    remove.textContent = "×";
+    row.append(label, remove);
+    taskList.append(row);
+  });
+}
+
+function renderSavedCategories() {
+  savedList.replaceChildren();
+  if (!savedCategories.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty-list";
+    empty.textContent = "বিভাগের ♡ চাপলে এখানে সংরক্ষিত থাকবে।";
+    savedList.append(empty);
+  } else {
+    savedCategories.forEach((category) => {
+      const row = document.createElement("li");
+      row.className = "saved-row";
+      const title = document.createElement("span");
+      title.textContent = category;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove-item";
+      remove.dataset.removeCategory = category;
+      remove.setAttribute("aria-label", `${category} সংরক্ষিত তালিকা থেকে সরান`);
+      remove.textContent = "×";
+      row.append(title, remove);
+      savedList.append(row);
+    });
+  }
+
+  document.querySelectorAll(".category-card").forEach((card) => {
+    const button = card.querySelector(".save-category");
+    const isSaved = savedCategories.includes(card.dataset.category);
+    button.classList.toggle("saved", isSaved);
+    button.textContent = isSaved ? "♥" : "♡";
+    button.setAttribute("aria-pressed", String(isSaved));
+  });
+}
+
+renderProgress();
+renderTasks();
+renderSavedCategories();
 
 const profileButton = document.querySelector(".profile-button");
-const savedUser = localStorage.getItem("shikhunUser");
+const savedUser = readStorage("shikhunUser", null, (value) => value === null ||
+  (value && typeof value.name === "string")
+);
 
 if (savedUser) {
-  try {
-    const user = JSON.parse(savedUser);
-    const profileText = profileButton.querySelector("span:first-child");
-    if (user.picture) {
-      profileText.innerHTML = "";
-      profileText.style.backgroundImage = `url("${user.picture}")`;
-      profileText.style.backgroundSize = "cover";
-      profileText.style.backgroundPosition = "center";
-    } else {
-      profileText.textContent = user.name.charAt(0);
-    }
-  } catch (error) {
-    localStorage.removeItem("shikhunUser");
+  const profileText = profileButton.querySelector("span:first-child");
+  if (savedUser.picture) {
+    profileText.textContent = "";
+    profileText.style.backgroundImage = `url("${savedUser.picture}")`;
+    profileText.style.backgroundSize = "cover";
+    profileText.style.backgroundPosition = "center";
+  } else {
+    profileText.textContent = savedUser.name.charAt(0);
   }
 }
 
@@ -49,39 +176,68 @@ profileButton.addEventListener("click", () => {
   window.location.href = "login.html";
 });
 
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+const quizData = {
+  "বর্ণমালা": {
+    question: "বাংলা বর্ণমালার প্রথম স্বরবর্ণ কোনটি?",
+    options: ["অ", "ক", "ম"],
+    answer: "অ"
+  },
+  "শব্দ": {
+    question: "“পুষ্প” শব্দের অর্থ কী?",
+    options: ["ফুল", "ফল", "পাখি"],
+    answer: "ফুল"
+  },
+  "বাক্য": {
+    question: "কোনটি একটি পূর্ণ বাক্য?",
+    options: ["আমি বিদ্যালয়ে যাই", "মনে", "লাল টেবিল"],
+    answer: "আমি বিদ্যালয়ে যাই"
+  },
+  "কথোপকথন": {
+    question: "কোনটি সম্ভাষণ হিসেবে ব্যবহার করা হয়?",
+    options: ["শুভ সকাল", "পাঠ্যবই", "কলম"],
+    answer: "শুভ সকাল"
+  }
+};
+
+function openLesson(category) {
+  const data = quizData[category] || quizData["শব্দ"];
+  document.querySelector("#lessonTitle").textContent = category;
+  document.querySelector("#quizQuestion > span").textContent = data.question;
+  const options = document.querySelector(".quiz-options");
+  options.replaceChildren();
+  data.options.forEach((answer) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.answer = answer;
+    button.textContent = answer;
+    options.append(button);
+  });
+  document.querySelector("#lessonDialog").showModal();
 }
 
-document.querySelector("#startLesson").addEventListener("click", () => {
-  document.querySelector("#lessonTitle").textContent = "শব্দ ও ভাষা";
-  document.querySelector("#lessonDialog").showModal();
-});
+document.querySelector("#startLesson").addEventListener("click", () => openLesson("শব্দ"));
 
-document.querySelectorAll(".category-card").forEach((card) => {
-  card.addEventListener("click", () => {
-    document.querySelector("#lessonTitle").textContent = card.dataset.category;
-    document.querySelector("#quizQuestion > span").textContent =
-      card.dataset.category === "বর্ণমালা" ? "বাংলা বর্ণমালার প্রথম স্বরবর্ণ কোনটি?" :
-      card.dataset.category === "শব্দ" ? "“পুষ্প” শব্দের অর্থ কী?" :
-      card.dataset.category === "বাক্য" ? "কোনটি একটি পূর্ণ বাক্য?" :
-      "কোনটি সম্ভাষণ হিসেবে ব্যবহার করা হয়?";
-    const options = card.dataset.category === "বর্ণমালা" ? ["অ", "ক", "ম"] :
-      card.dataset.category === "শব্দ" ? ["ফুল", "ফল", "পাখি"] :
-      card.dataset.category === "বাক্য" ? ["আমি বিদ্যালয়ে যাই", "মনে", "লাল টেবিল"] :
-      ["শুভ সকাল", "পাঠ্যবই", "কলম"];
-    document.querySelector(".quiz-options").innerHTML = options.map((option) =>
-      `<button type="button" data-answer="${option}">${option}</button>`
-    ).join("");
-    document.querySelector("#lessonDialog").showModal();
-  });
+document.querySelector(".category-grid").addEventListener("click", (event) => {
+  const saveButton = event.target.closest(".save-category");
+  if (saveButton) {
+    const category = saveButton.closest(".category-card").dataset.category;
+    const index = savedCategories.indexOf(category);
+    if (index >= 0) savedCategories.splice(index, 1);
+    else savedCategories.push(category);
+    if (writeStorage("shikhunSavedCategories", savedCategories)) {
+      renderSavedCategories();
+      showToast(index >= 0 ? "সংরক্ষিত বিভাগ সরানো হয়েছে" : "বিভাগটি তালিকায় সংরক্ষিত হয়েছে");
+    } else if (index >= 0) savedCategories.splice(index, 0, category);
+    else savedCategories.pop();
+    return;
+  }
+
+  const openButton = event.target.closest(".category-open");
+  if (openButton) openLesson(openButton.dataset.category);
 });
 
 document.querySelector(".text-button").addEventListener("click", () => {
-  document.querySelector(".category-grid").scrollIntoView({ behavior: "smooth", block: "center" });
+  document.querySelector("#books").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 document.querySelector(".icon-button").addEventListener("click", () => {
@@ -97,23 +253,89 @@ document.querySelectorAll(".nav-links a").forEach((link) => {
 
 document.querySelector("#quizQuestion").addEventListener("click", (event) => {
   const button = event.target.closest("button[data-answer]");
-  if (!button) return;
-  const correctAnswers = ["ফুল", "অ", "আমি বিদ্যালয়ে যাই", "শুভ সকাল"];
-  const isCorrect = correctAnswers.includes(button.dataset.answer);
+  if (!button || button.disabled) return;
+  const category = document.querySelector("#lessonTitle").textContent;
+  const correctAnswer = (quizData[category] || quizData["শব্দ"]).answer;
+  const isCorrect = button.dataset.answer === correctAnswer;
   document.querySelectorAll(".quiz-options button").forEach((option) => {
     option.disabled = true;
-    if (correctAnswers.includes(option.dataset.answer)) option.classList.add("correct");
+    if (option.dataset.answer === correctAnswer) option.classList.add("correct");
   });
   if (!isCorrect) button.classList.add("wrong");
   if (isCorrect) {
     savedProgress.xp += 10;
     savedProgress.completed += 1;
-    localStorage.setItem("shikhunProgress", JSON.stringify(savedProgress));
-    if (xpLabel) xpLabel.textContent = `+${savedProgress.xp}`;
+    if (writeStorage("shikhunProgress", savedProgress)) renderProgress();
+    else {
+      savedProgress.xp -= 10;
+      savedProgress.completed -= 1;
+    }
   }
-  showToast(isCorrect ? "সঠিক উত্তর! +১০ পয়েন্ট" : "আবার চেষ্টা করুন");
+  showToast(isCorrect ? "সঠিক উত্তর! +১০ পয়েন্ট" : "উত্তরটি ঠিক হয়নি—সঠিক উত্তরটি দেখুন");
 });
 
+document.querySelector("#taskForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = document.querySelector("#taskInput");
+  const title = input.value.trim();
+  if (!title) return;
+  const task = { id: crypto.randomUUID(), title, done: false };
+  tasks.unshift(task);
+  if (writeStorage("shikhunTasks", tasks)) {
+    input.value = "";
+    renderTasks();
+    showToast("শেখার কাজ তালিকায় যোগ হয়েছে");
+  } else tasks.shift();
+});
+
+taskList.addEventListener("change", (event) => {
+  const checkbox = event.target.closest("input[data-task-id]");
+  if (!checkbox) return;
+  const task = tasks.find((item) => item.id === checkbox.dataset.taskId);
+  if (!task) return;
+  const previous = task.done;
+  task.done = checkbox.checked;
+  if (writeStorage("shikhunTasks", tasks)) renderTasks();
+  else {
+    task.done = previous;
+    renderTasks();
+  }
+});
+
+taskList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-remove-task]");
+  if (!button) return;
+  const index = tasks.findIndex((task) => task.id === button.dataset.removeTask);
+  if (index === -1) return;
+  const [removed] = tasks.splice(index, 1);
+  if (writeStorage("shikhunTasks", tasks)) renderTasks();
+  else tasks.splice(index, 0, removed);
+});
+
+savedList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-remove-category]");
+  if (!button) return;
+  const index = savedCategories.indexOf(button.dataset.removeCategory);
+  if (index < 0) return;
+  const [removed] = savedCategories.splice(index, 1);
+  if (writeStorage("shikhunSavedCategories", savedCategories)) renderSavedCategories();
+  else savedCategories.splice(index, 0, removed);
+});
+
+document.querySelector("#clearData").addEventListener("click", () => {
+  if (!window.confirm("আপনার শেখার কাজ, সংরক্ষিত বিভাগ ও অগ্রগতি মুছে ফেলবেন?")) return;
+  ["shikhunTasks", "shikhunSavedCategories", "shikhunProgress"].forEach((key) => localStorage.removeItem(key));
+  tasks.splice(0, tasks.length);
+  savedCategories.splice(0, savedCategories.length);
+  savedProgress.xp = 0;
+  savedProgress.completed = 0;
+  renderProgress();
+  renderTasks();
+  renderSavedCategories();
+  showToast("সংরক্ষিত শেখার তথ্য মুছে ফেলা হয়েছে");
+});
+
+const bookGrid = document.querySelector("#bookGrid");
 const banglaNumbers = ["", "১ম", "২য়", "৩য়", "৪র্থ", "৫ম", "৬ষ্ঠ", "৭ম", "৮ম", "৯ম", "১০ম"];
 const subjects = [
   "বাংলা সহপাঠ ও ব্যাকরণ",
@@ -129,20 +351,25 @@ const subjects = [
 ];
 const nctbCatalogUrl = "https://nctb.gov.bd/site/view/ebooks/";
 
-const bookGrid = document.querySelector("#bookGrid");
-
 for (let grade = 1; grade <= 10; grade += 1) {
   const card = document.createElement("article");
   card.className = "book-card";
   card.dataset.class = String(grade);
-  const buttonText = grade === 8 ? "অষ্টম শ্রেণির সব PDF" : "অফিসিয়াল PDF দেখুন";
-  card.innerHTML = `
-    <span class="book-badge">${grade}</span>
-    <h3>${banglaNumbers[grade]} শ্রেণি</h3>
-    <p>${subjects[grade - 1]}</p>
-    <a class="book-open" href="${nctbCatalogUrl}" target="_blank" rel="noopener noreferrer" data-grade="${grade}">${buttonText}</a>
-  `;
-  bookGrid.appendChild(card);
+  const title = document.createElement("h3");
+  title.textContent = `${banglaNumbers[grade]} শ্রেণি`;
+  const badge = document.createElement("span");
+  badge.className = "book-badge";
+  badge.textContent = String(grade);
+  const description = document.createElement("p");
+  description.textContent = subjects[grade - 1];
+  const link = document.createElement("a");
+  link.className = "book-open";
+  link.href = nctbCatalogUrl;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = grade === 8 ? "অষ্টম শ্রেণির সব PDF" : "অফিসিয়াল PDF দেখুন";
+  card.append(badge, title, description, link);
+  bookGrid.append(card);
 }
 
 document.querySelector("#classFilter").addEventListener("change", (event) => {
@@ -152,7 +379,75 @@ document.querySelector("#classFilter").addEventListener("change", (event) => {
   });
 });
 
-bookGrid.addEventListener("click", (event) => {
-  const link = event.target.closest(".book-open");
-  if (link) showToast(`${banglaNumbers[Number(link.dataset.grade)]} শ্রেণির এনসিটিবি PDF তালিকা খুলবে`);
+const aiStatus = document.querySelector("#aiStatus");
+const chatForm = document.querySelector("#chatForm");
+const chatInput = document.querySelector("#chatInput");
+const chatSend = document.querySelector("#chatSend");
+const chatMessages = document.querySelector("#chatMessages");
+const aiEndpoint = typeof window.SHIKHUN_AI_ENDPOINT === "string" ? window.SHIKHUN_AI_ENDPOINT.trim() : "";
+const chatHistory = [];
+
+if (aiEndpoint) {
+  aiStatus.textContent = "AI সার্ভার প্রস্তুত";
+  aiStatus.classList.add("connected");
+} else {
+  aiStatus.textContent = "সংযোগের অপেক্ষায়";
+}
+
+function appendMessage(role, text) {
+  const message = document.createElement("p");
+  message.className = `chat-message ${role === "user" ? "user-message" : "assistant-message"}`;
+  message.textContent = text;
+  chatMessages.append(message);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+chatForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = chatInput.value.trim();
+  if (!question) return;
+  appendMessage("user", question);
+  chatInput.value = "";
+
+  if (!aiEndpoint) {
+    appendMessage("assistant", "AI সেবা এখনো সার্ভারের সঙ্গে যুক্ত নয়। নিরাপদ backend endpoint সেট করলে আমি আপনার প্রশ্নের উত্তর দিতে পারব। API key সরাসরি ওয়েবসাইটে দেবেন না।");
+    return;
+  }
+
+  let endpoint;
+  try {
+    endpoint = new URL(aiEndpoint, window.location.origin);
+  } catch (error) {
+    console.error("Invalid AI endpoint configured", error);
+    appendMessage("assistant", "AI সংযোগের ঠিকানা সঠিক নয়। পরিচালকের সঙ্গে যোগাযোগ করুন।");
+    return;
+  }
+  if (endpoint.origin !== window.location.origin) {
+    appendMessage("assistant", "নিরাপত্তার জন্য AI endpoint একই ওয়েবসাইটে থাকতে হবে।");
+    return;
+  }
+
+  chatHistory.push({ role: "user", content: question });
+  chatSend.disabled = true;
+  chatSend.textContent = "অপেক্ষা...";
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: chatHistory })
+    });
+    if (!response.ok) throw new Error(`AI service returned HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result || typeof result.reply !== "string" || !result.reply.trim()) {
+      throw new Error("AI response did not contain a reply");
+    }
+    chatHistory.push({ role: "assistant", content: result.reply });
+    appendMessage("assistant", result.reply);
+  } catch (error) {
+    console.error("AI request failed", error);
+    appendMessage("assistant", "AI-তে সংযোগ করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।");
+  } finally {
+    chatSend.disabled = false;
+    chatSend.textContent = "পাঠান";
+  }
 });

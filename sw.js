@@ -1,4 +1,4 @@
-const CACHE_NAME = "shikhun-v1";
+const CACHE_NAME = "shikhun-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const ASSETS = [
   "./login.html",
   "./login.css",
   "./login.js",
+  "./ai-config.js",
   "./manifest.json",
   "./icon.svg"
 ];
