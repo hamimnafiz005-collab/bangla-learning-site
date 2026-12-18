@@ -57,6 +57,38 @@ const savedProgress = readStorage("shikhunProgress", { xp: 0, completed: 0 }, (v
   value && Number.isFinite(value.xp) && value.xp >= 0 &&
   Number.isFinite(value.completed) && value.completed >= 0
 );
+savedProgress.byCategory = savedProgress.byCategory && typeof savedProgress.byCategory === "object"
+  ? savedProgress.byCategory
+  : {};
+savedProgress.studyDates = Array.isArray(savedProgress.studyDates) ? savedProgress.studyDates : [];
+savedProgress.completedCategories = Array.isArray(savedProgress.completedCategories)
+  ? savedProgress.completedCategories
+  : [];
+const studentProfile = readStorage("shikhunProfile", { name: "", grade: "" }, (value) =>
+  value && typeof value.name === "string" && typeof value.grade === "string"
+);
+const quizData = {
+  "বর্ণমালা": {
+    question: "বাংলা বর্ণমালার প্রথম স্বরবর্ণ কোনটি?",
+    options: ["অ", "ক", "ম"],
+    answer: "অ"
+  },
+  "শব্দ": {
+    question: "“পুষ্প” শব্দের অর্থ কী?",
+    options: ["ফুল", "ফল", "পাখি"],
+    answer: "ফুল"
+  },
+  "বাক্য": {
+    question: "কোনটি একটি পূর্ণ বাক্য?",
+    options: ["আমি বিদ্যালয়ে যাই", "মনে", "লাল টেবিল"],
+    answer: "আমি বিদ্যালয়ে যাই"
+  },
+  "কথোপকথন": {
+    question: "কোনটি সম্ভাষণ হিসেবে ব্যবহার করা হয়?",
+    options: ["শুভ সকাল", "পাঠ্যবই", "কলম"],
+    answer: "শুভ সকাল"
+  }
+};
 const tasks = readStorage("shikhunTasks", [], (value) =>
   Array.isArray(value) && value.every((task) =>
     task && typeof task.id === "string" && typeof task.title === "string" && typeof task.done === "boolean"
@@ -73,15 +105,107 @@ function bengaliNumber(number) {
   return String(number).replace(/\d/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
 }
 
+function dateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function currentStreak() {
+  const studyDays = new Set(savedProgress.studyDates);
+  const cursor = new Date();
+  if (!studyDays.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let count = 0;
+  while (studyDays.has(dateKey(cursor))) {
+    count += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return count;
+}
+
+function renderStudyDays() {
+  const container = document.querySelector(".streak-days");
+  const weekdays = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+  const today = new Date();
+  const studyDays = new Set(savedProgress.studyDates);
+  container.replaceChildren();
+
+  for (let offset = 6; offset >= 0; offset -= 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - offset);
+    const key = dateKey(date);
+    const day = document.createElement("div");
+    day.className = `day${studyDays.has(key) ? " done" : ""}${offset === 0 ? " current" : ""}`;
+    const dayNumber = document.createElement("span");
+    dayNumber.textContent = studyDays.has(key) ? "✓" : bengaliNumber(date.getDate());
+    const weekday = document.createElement("small");
+    weekday.textContent = weekdays[date.getDay()];
+    day.append(dayNumber, weekday);
+    container.append(day);
+  }
+}
+
+function renderReport() {
+  const streak = currentStreak();
+  document.querySelector("#reportCompleted").textContent = bengaliNumber(savedProgress.completed);
+  document.querySelector("#reportXp").textContent = bengaliNumber(savedProgress.xp);
+  document.querySelector("#reportStreak").textContent = `${bengaliNumber(streak)} দিন`;
+  document.querySelector("#streakCount").textContent = `${bengaliNumber(streak)} দিন ধারাবাহিক!`;
+  document.querySelector("#streakHint").textContent =
+    savedProgress.studyDates.includes(dateKey(new Date())) ? "আজকের অনুশীলন সম্পন্ন" : "আজ একটু অনুশীলন করুন";
+
+  const reportList = document.querySelector("#reportList");
+  reportList.replaceChildren();
+  Object.keys(quizData).forEach((category) => {
+    const storedResult = savedProgress.byCategory[category];
+    const result = storedResult &&
+      Number.isFinite(storedResult.attempts) && Number.isFinite(storedResult.correct)
+      ? storedResult
+      : { attempts: 0, correct: 0 };
+    const accuracy = result.attempts ? Math.round((result.correct / result.attempts) * 100) : 0;
+    const row = document.createElement("div");
+    row.className = "report-row";
+    const heading = document.createElement("div");
+    heading.className = "report-row-heading";
+    const title = document.createElement("strong");
+    title.textContent = category;
+    const summary = document.createElement("span");
+    summary.textContent = `${bengaliNumber(result.correct)} / ${bengaliNumber(result.attempts)} সঠিক`;
+    const track = document.createElement("div");
+    track.className = "report-track";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", `${category} সঠিক উত্তরের হার`);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", String(accuracy));
+    const bar = document.createElement("span");
+    bar.style.width = `${accuracy}%`;
+    track.append(bar);
+    heading.append(title, summary);
+    row.append(heading, track);
+    reportList.append(row);
+  });
+  renderStudyDays();
+}
+
+function renderStudentProfile() {
+  const profileLabel = document.querySelector("#profileLabel");
+  const profileInitial = document.querySelector("#profileInitial");
+  const name = studentProfile.name.trim();
+  profileLabel.textContent = name || "শিক্ষার্থী";
+  profileInitial.textContent = name ? name.charAt(0) : "শি";
+  document.querySelector("#reportLearner").textContent =
+    `${name || "শিক্ষার্থী"}${studentProfile.grade ? ` · ${bengaliNumber(studentProfile.grade)} শ্রেণি` : ""}`;
+}
+
 function renderProgress() {
   if (xpLabel) xpLabel.textContent = `+${bengaliNumber(savedProgress.xp)}`;
   document.querySelector(".lesson-count").textContent =
-    `${bengaliNumber(savedProgress.completed)} পাঠ সম্পন্ন`;
+    `${bengaliNumber(savedProgress.completed)} বিভাগ সম্পন্ন`;
   document.querySelector(".lesson-progress span").style.width =
-    `${Math.min(100, (savedProgress.completed / 12) * 100)}%`;
-  document.querySelector(".streak-footer strong").textContent =
-    `${bengaliNumber(savedProgress.completed)} পাঠ সম্পন্ন`;
-  document.querySelector(".streak-footer span").textContent = "অনুশীলন চালিয়ে যান";
+    `${Math.min(100, (savedProgress.completed / 4) * 100)}%`;
+  renderReport();
 }
 
 function renderTasks() {
@@ -154,50 +278,26 @@ function renderSavedCategories() {
 renderProgress();
 renderTasks();
 renderSavedCategories();
+renderStudentProfile();
 
 const profileButton = document.querySelector(".profile-button");
-const savedUser = readStorage("shikhunUser", null, (value) => value === null ||
-  (value && typeof value.name === "string")
-);
-
-if (savedUser) {
-  const profileText = profileButton.querySelector("span:first-child");
-  if (savedUser.picture) {
-    profileText.textContent = "";
-    profileText.style.backgroundImage = `url("${savedUser.picture}")`;
-    profileText.style.backgroundSize = "cover";
-    profileText.style.backgroundPosition = "center";
-  } else {
-    profileText.textContent = savedUser.name.charAt(0);
-  }
-}
-
 profileButton.addEventListener("click", () => {
-  window.location.href = "login.html";
+  document.querySelector("#studentName").value = studentProfile.name;
+  document.querySelector("#studentGrade").value = studentProfile.grade;
+  document.querySelector("#profileDialog").showModal();
 });
 
-const quizData = {
-  "বর্ণমালা": {
-    question: "বাংলা বর্ণমালার প্রথম স্বরবর্ণ কোনটি?",
-    options: ["অ", "ক", "ম"],
-    answer: "অ"
-  },
-  "শব্দ": {
-    question: "“পুষ্প” শব্দের অর্থ কী?",
-    options: ["ফুল", "ফল", "পাখি"],
-    answer: "ফুল"
-  },
-  "বাক্য": {
-    question: "কোনটি একটি পূর্ণ বাক্য?",
-    options: ["আমি বিদ্যালয়ে যাই", "মনে", "লাল টেবিল"],
-    answer: "আমি বিদ্যালয়ে যাই"
-  },
-  "কথোপকথন": {
-    question: "কোনটি সম্ভাষণ হিসেবে ব্যবহার করা হয়?",
-    options: ["শুভ সকাল", "পাঠ্যবই", "কলম"],
-    answer: "শুভ সকাল"
-  }
-};
+document.querySelector("#editProfile").addEventListener("click", () => profileButton.click());
+
+document.querySelector("#profileForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  studentProfile.name = document.querySelector("#studentName").value.trim();
+  studentProfile.grade = document.querySelector("#studentGrade").value;
+  if (!writeStorage("shikhunProfile", studentProfile)) return;
+  renderStudentProfile();
+  document.querySelector("#profileDialog").close();
+  showToast("প্রোফাইল সংরক্ষণ হয়েছে");
+});
 
 function openLesson(category) {
   const data = quizData[category] || quizData["শব্দ"];
@@ -262,16 +362,34 @@ document.querySelector("#quizQuestion").addEventListener("click", (event) => {
     if (option.dataset.answer === correctAnswer) option.classList.add("correct");
   });
   if (!isCorrect) button.classList.add("wrong");
+  const progressBeforeAnswer = JSON.parse(JSON.stringify(savedProgress));
+  const categoryResult = savedProgress.byCategory[category];
+  if (!categoryResult || !Number.isFinite(categoryResult.attempts) || !Number.isFinite(categoryResult.correct)) {
+    savedProgress.byCategory[category] = { attempts: 0, correct: 0 };
+  }
+  savedProgress.byCategory[category].attempts += 1;
+  if (isCorrect) savedProgress.byCategory[category].correct += 1;
+  const today = dateKey(new Date());
+  if (!savedProgress.studyDates.includes(today)) savedProgress.studyDates.push(today);
+
+  let firstCompletion = false;
   if (isCorrect) {
-    savedProgress.xp += 10;
-    savedProgress.completed += 1;
-    if (writeStorage("shikhunProgress", savedProgress)) renderProgress();
-    else {
-      savedProgress.xp -= 10;
-      savedProgress.completed -= 1;
+    firstCompletion = !savedProgress.completedCategories.includes(category);
+    if (firstCompletion) {
+      savedProgress.completedCategories.push(category);
+      savedProgress.completed += 1;
+      savedProgress.xp += 10;
     }
   }
-  showToast(isCorrect ? "সঠিক উত্তর! +১০ পয়েন্ট" : "উত্তরটি ঠিক হয়নি—সঠিক উত্তরটি দেখুন");
+
+  if (writeStorage("shikhunProgress", savedProgress)) {
+    renderProgress();
+  } else {
+    Object.assign(savedProgress, progressBeforeAnswer);
+  }
+  showToast(!isCorrect
+    ? "উত্তরটি ঠিক হয়নি—সঠিক উত্তরটি দেখুন"
+    : firstCompletion ? "সঠিক উত্তর! +১০ পয়েন্ট" : "সঠিক উত্তর! বিভাগটি আগেই সম্পন্ন হয়েছে");
 });
 
 document.querySelector("#taskForm").addEventListener("submit", (event) => {
@@ -324,14 +442,21 @@ savedList.addEventListener("click", (event) => {
 
 document.querySelector("#clearData").addEventListener("click", () => {
   if (!window.confirm("আপনার শেখার কাজ, সংরক্ষিত বিভাগ ও অগ্রগতি মুছে ফেলবেন?")) return;
-  ["shikhunTasks", "shikhunSavedCategories", "shikhunProgress"].forEach((key) => localStorage.removeItem(key));
+  ["shikhunTasks", "shikhunSavedCategories", "shikhunProgress", "shikhunProfile"]
+    .forEach((key) => localStorage.removeItem(key));
   tasks.splice(0, tasks.length);
   savedCategories.splice(0, savedCategories.length);
   savedProgress.xp = 0;
   savedProgress.completed = 0;
+  savedProgress.byCategory = {};
+  savedProgress.studyDates = [];
+  savedProgress.completedCategories = [];
+  studentProfile.name = "";
+  studentProfile.grade = "";
   renderProgress();
   renderTasks();
   renderSavedCategories();
+  renderStudentProfile();
   showToast("সংরক্ষিত শেখার তথ্য মুছে ফেলা হয়েছে");
 });
 

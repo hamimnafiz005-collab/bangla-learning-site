@@ -20,7 +20,7 @@
         <a href="#practice">অনুশীলন</a>
         <a href="#assistant">AI সহায়ক</a>
         <a href="#myLists">আমার তালিকা</a>
-        <a href="#progress">অগ্রগতি</a>
+        <a href="#report">অগ্রগতি</a>
       </nav>
       <div class="header-actions">
         <button class="install-button" id="installApp" type="button" hidden>অ্যাপ ইনস্টল</button>
@@ -28,7 +28,8 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
         </button>
         <button class="profile-button" type="button" aria-label="প্রোফাইল খুলুন">
-          <span>অ</span>
+          <span id="profileInitial">শি</span>
+          <span class="profile-label" id="profileLabel">শিক্ষার্থী</span>
           <span class="profile-chevron"></span>
         </button>
       </div>
@@ -110,19 +111,34 @@
             <span class="flame" aria-hidden="true">🔥</span>
           </div>
           <div class="streak-days">
-            <div class="day done"><span>✓</span><small>শনি</small></div>
-            <div class="day done"><span>✓</span><small>রবি</small></div>
-            <div class="day done"><span>✓</span><small>সোম</small></div>
-            <div class="day current"><span>৪</span><small>মঙ্গল</small></div>
-            <div class="day"><span>৫</span><small>বুধ</small></div>
-            <div class="day"><span>৬</span><small>বৃহঃ</small></div>
-            <div class="day"><span>৭</span><small>শুক্র</small></div>
           </div>
           <div class="streak-footer">
-            <strong>৪ দিন ধারাবাহিক!</strong>
-            <span>আজও একটু শিখে নাও</span>
+            <strong id="streakCount">০ দিন ধারাবাহিক!</strong>
+            <span id="streakHint">আজ একটু অনুশীলন করুন</span>
           </div>
         </aside>
+      </section>
+
+      <section class="report-section" id="report">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">শেখার সারাংশ</p>
+            <h2>অগ্রগতি রিপোর্ট</h2>
+          </div>
+          <button class="report-profile-link" type="button" id="editProfile">প্রোফাইল সম্পাদনা</button>
+        </div>
+        <div class="report-stats">
+          <article class="report-stat"><span>সম্পন্ন বিভাগ</span><strong id="reportCompleted">০</strong></article>
+          <article class="report-stat"><span>অভিজ্ঞতা পয়েন্ট</span><strong id="reportXp">০</strong></article>
+          <article class="report-stat"><span>বর্তমান ধারা</span><strong id="reportStreak">০ দিন</strong></article>
+        </div>
+        <div class="report-detail">
+          <div class="report-detail-heading">
+            <h3>বিষয়ভিত্তিক ফলাফল</h3>
+            <span id="reportLearner">শিক্ষার্থীর অনুশীলন</span>
+          </div>
+          <div class="report-list" id="reportList"></div>
+        </div>
       </section>
 
       <section class="categories">
@@ -261,6 +277,32 @@
         <p class="eyebrow">বিজ্ঞপ্তি</p>
         <h2>আজকের নতুন পাঠ প্রস্তুত</h2>
         <p>“শব্দ ও ভাষা” পাঠটি শেষ করে ৩০ অভিজ্ঞতা পয়েন্ট অর্জন করুন।</p>
+      </form>
+    </dialog>
+
+    <dialog class="profile-dialog" id="profileDialog">
+      <form class="profile-modal" id="profileForm">
+        <button class="dialog-close" value="close" formmethod="dialog" aria-label="বন্ধ করুন" type="submit">×</button>
+        <p class="eyebrow">শিক্ষার্থী পরিচিতি</p>
+        <h2>আমার প্রোফাইল</h2>
+        <p class="profile-note">নাম ও শ্রেণি এই ব্রাউজারেই সংরক্ষিত থাকবে। এটি অ্যাকাউন্ট লগইন নয়।</p>
+        <label for="studentName">আপনার নাম</label>
+        <input id="studentName" name="name" type="text" maxlength="40" placeholder="নাম লিখুন" autocomplete="name" />
+        <label for="studentGrade">আপনার শ্রেণি</label>
+        <select id="studentGrade" name="grade">
+          <option value="">শ্রেণি বেছে নিন</option>
+          <option value="1">১ম শ্রেণি</option>
+          <option value="2">২য় শ্রেণি</option>
+          <option value="3">৩য় শ্রেণি</option>
+          <option value="4">৪র্থ শ্রেণি</option>
+          <option value="5">৫ম শ্রেণি</option>
+          <option value="6">৬ষ্ঠ শ্রেণি</option>
+          <option value="7">৭ম শ্রেণি</option>
+          <option value="8">৮ম শ্রেণি</option>
+          <option value="9">৯ম শ্রেণি</option>
+          <option value="10">১০ম শ্রেণি</option>
+        </select>
+        <button class="profile-save" type="submit">প্রোফাইল সংরক্ষণ</button>
       </form>
     </dialog>
 
